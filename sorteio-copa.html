@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorteio Copa Escolar ⚽</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --green:#1D9E75;--green-dark:#0F6E56;--green-light:#E1F5EE;--green-mid:#9FE1CB;
+    --text:#1a1a1a;--text2:#555;--text3:#888;
+    --bg:#f8f8f6;--surface:#fff;--border:#e0e0da;
+    --radius:10px;--radius-lg:14px;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  .top{background:var(--green);color:#fff;padding:1.25rem 1rem 1rem;text-align:center}
+  .top h1{font-size:22px;font-weight:600;letter-spacing:-.3px}
+  .top p{font-size:13px;opacity:.85;margin-top:3px}
+  .prizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;background:var(--green-dark)}
+  .prize{background:rgba(255,255,255,.12);border-radius:var(--radius);padding:10px 6px;text-align:center;color:#fff}
+  .prize .icon{font-size:20px;margin-bottom:4px}
+  .prize .t{font-size:11px;font-weight:600;opacity:.7;text-transform:uppercase;letter-spacing:.5px}
+  .prize .v{font-size:12px;margin-top:2px;line-height:1.35;opacity:.95}
+  .tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border)}
+  .tab{flex:1;padding:11px;text-align:center;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+  .tab.active{color:var(--green);border-bottom-color:var(--green)}
+  .body{padding:12px}
+  .stats{display:flex;gap:8px;margin-bottom:10px}
+  .stat{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center}
+  .stat .n{font-size:22px;font-weight:600;color:var(--green)}
+  .stat .l{font-size:11px;color:var(--text3);margin-top:1px}
+  .search-wrap{margin-bottom:10px;position:relative}
+  .search-wrap input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;background:var(--surface);color:var(--text);outline:none}
+  .search-wrap input:focus{border-color:var(--green)}
+  .search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--text3)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;max-height:52vh;overflow-y:auto;padding-right:2px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 8px;cursor:pointer;transition:all .15s;user-select:none}
+  .card:hover:not(.taken){border-color:var(--green);background:#f5fdf9}
+  .card.taken{background:#fafaf8;cursor:default}
+  .card .flag{font-size:26px;text-align:center;margin-bottom:5px}
+  .card .name{font-size:12px;font-weight:500;text-align:center;line-height:1.3;margin-bottom:4px;color:var(--text)}
+  .card .status{font-size:11px;text-align:center;color:var(--text3)}
+  .card .badge{display:inline-block;background:var(--green-light);color:var(--green-dark);font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;margin-top:2px}
+  .card .aluno-name{font-size:11px;color:var(--text2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;z-index:100;padding:16px}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--surface);border-radius:var(--radius-lg);padding:1.5rem;width:100%;max-width:340px}
+  .modal-flag{font-size:44px;text-align:center;margin-bottom:6px}
+  .modal h2{font-size:17px;font-weight:600;text-align:center;margin-bottom:4px}
+  .modal p{font-size:13px;color:var(--text2);text-align:center;margin-bottom:14px}
+  .modal input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;margin-bottom:12px;outline:none;color:var(--text)}
+  .modal input:focus{border-color:var(--green)}
+  .modal-btns{display:flex;gap:8px}
+  .btn{flex:1;padding:10px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;cursor:pointer;background:var(--surface);color:var(--text);font-weight:500}
+  .btn:hover{background:var(--bg)}
+  .btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+  .btn.primary:hover{background:var(--green-dark)}
+  .admin-section{padding:12px}
+  .sortear-btn{width:100%;padding:13px;background:var(--green);color:#fff;border:none;border-radius:var(--radius);font-size:15px;font-weight:600;cursor:pointer;margin-bottom:12px}
+  .sortear-btn:hover{background:var(--green-dark)}
+  .sortear-btn:disabled{background:#ccc;cursor:default}
+  .resultado{background:var(--green-light);border:1px solid var(--green-mid);border-radius:var(--radius-lg);padding:1.25rem;text-align:center;margin-bottom:12px;display:none}
+  .resultado.show{display:block}
+  .resultado .big{font-size:48px;margin-bottom:4px}
+  .resultado h3{font-size:17px;font-weight:600;color:var(--green-dark);margin-bottom:2px}
+  .resultado p{font-size:13px;color:var(--green-dark)}
+  .admin-list{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .admin-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface)}
+  .admin-row:last-child{border-bottom:none}
+  .admin-flag{font-size:20px}
+  .admin-info{flex:1;min-width:0}
+  .admin-country{font-size:13px;font-weight:500}
+  .admin-aluno{font-size:12px;color:var(--text3)}
+  .admin-del{background:none;border:none;color:#ccc;cursor:pointer;font-size:18px;padding:4px}
+  .admin-del:hover{color:#e24b4a}
+  .empty{text-align:center;color:var(--text3);font-size:13px;padding:1.5rem}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:30px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:200;white-space:nowrap;max-width:90vw}
+  .toast.show{opacity:1}
+  @media(min-width:600px){
+    .prizes{max-width:600px;margin:0 auto}
+    .body,.admin-section{max-width:600px;margin:0 auto}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>⚽ Sorteio Copa Escolar</h1>
+  <p>Responda a pesquisa, tire um print e escolha seu país!</p>
+</div>
+
+<div class="prizes">
+  <div class="prize"><div class="icon">🎟️</div><div class="t">1º prêmio</div><div class="v">2 ingressos para o cinema em Macaé</div></div>
+  <div class="prize"><div class="icon">📦</div><div class="t">2º prêmio</div><div class="v">7 pacotes de figurinha</div></div>
+  <div class="prize"><div class="icon">💸</div><div class="t">3º prêmio</div><div class="v">10% na próxima mensalidade</div></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('paises')">🌎 Países</div>
+  <div class="tab" onclick="showTab('admin')">🔐 Administrador</div>
+</div>
+
+<div id="tab-paises">
+  <div class="body">
+    <div class="stats">
+      <div class="stat"><div class="n" id="livres">190</div><div class="l">disponíveis</div></div>
+      <div class="stat"><div class="n" id="ocupados">0</div><div class="l">escolhidos</div></div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search" placeholder="buscar país..." oninput="renderGrid()">
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<div id="tab-admin" style="display:none">
+  <div class="admin-section">
+    <button class="sortear-btn" id="btnSortear" onclick="sortear()">🎲 Realizar sorteio</button>
+    <div class="resultado" id="resultado"></div>
+    <div id="adminList"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-flag" id="modal-flag"></div>
+    <h2 id="modal-country"></h2>
+    <p>Digite seu nome para reservar este país</p>
+    <input type="text" id="modal-input" placeholder="Seu nome completo..." maxlength="60">
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn primary" onclick="confirmar()">Confirmar ✓</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PAISES = [
+  ["🇦🇫","Afeganistão"],["🇦🇱","Albânia"],["🇩🇿","Argélia"],["🇦🇩","Andorra"],["🇦🇴","Angola"],
+  ["🇦🇬","Antígua e Barbuda"],["🇸🇦","Arábia Saudita"],["🇦🇷","Argentina"],["🇦🇲","Armênia"],["🇦🇺","Austrália"],
+  ["🇦🇹","Áustria"],["🇦🇿","Azerbaijão"],["🇧🇸","Bahamas"],["🇧🇩","Bangladesh"],["🇧🇧","Barbados"],
+  ["🇧🇭","Barein"],["🇧🇪","Bélgica"],["🇧🇿","Belize"],["🇧🇯","Benim"],["🇧🇴","Bolívia"],
+  ["🇧🇦","Bósnia e Herzegovina"],["🇧🇼","Botsuana"],["🇧🇷","Brasil"],["🇧🇳","Brunei"],["🇧🇬","Bulgária"],
+  ["🇧🇫","Burkina Faso"],["🇧🇮","Burundi"],["🇧🇹","Butão"],["🇨🇻","Cabo Verde"],["🇨🇲","Camarões"],
+  ["🇰🇭","Camboja"],["🇨🇦","Canadá"],["🇶🇦","Catar"],["🇰🇿","Cazaquistão"],["🇹🇩","Chade"],
+  ["🇨🇱","Chile"],["🇨🇳","China"],["🇨🇾","Chipre"],["🇨🇴","Colômbia"],["🇰🇲","Comores"],
+  ["🇨🇩","Congo (RDC)"],["🇨🇬","Congo (Rep.)"],["🇰🇵","Coreia do Norte"],["🇰🇷","Coreia do Sul"],["🇨🇮","Costa do Marfim"],
+  ["🇨🇷","Costa Rica"],["🇭🇷","Croácia"],["🇨🇺","Cuba"],["🇩🇰","Dinamarca"],["🇩🇯","Djibuti"],
+  ["🇩🇲","Dominica"],["🇪🇨","Equador"],["🇪🇬","Egito"],["🇸🇻","El Salvador"],["🇦🇪","Emirados Árabes"],
+  ["🇪🇷","Eritreia"],["🇸🇰","Eslováquia"],["🇸🇮","Eslovênia"],["🇪🇸","Espanha"],["🇪🇹","Etiópia"],
+  ["🇫🇯","Fiji"],["🇵🇭","Filipinas"],["🇫🇮","Finlândia"],["🇫🇷","França"],["🇬🇦","Gabão"],
+  ["🇬🇲","Gâmbia"],["🇬🇭","Gana"],["🇬🇪","Geórgia"],["🇬🇳","Guiné"],["🇬🇶","Guiné Equatorial"],
+  ["🇬🇼","Guiné-Bissau"],["🇬🇾","Guiana"],["🇬🇷","Grécia"],["🇬🇹","Guatemala"],["🇬🇩","Granada"],
+  ["🇭🇹","Haiti"],["🇳🇱","Holanda"],["🇭🇳","Honduras"],["🇭🇺","Hungria"],["🇾🇪","Iêmen"],
+  ["🇮🇳","Índia"],["🇮🇩","Indonésia"],["🇮🇶","Iraque"],["🇮🇷","Irã"],["🇮🇪","Irlanda"],
+  ["🇮🇸","Islândia"],["🇮🇱","Israel"],["🇮🇹","Itália"],["🇯🇲","Jamaica"],["🇯🇵","Japão"],
+  ["🇯🇴","Jordânia"],["🇰🇮","Kiribati"],["🇰🇼","Kuwait"],["🇱🇦","Laos"],["🇱🇸","Lesoto"],
+  ["🇱🇻","Letônia"],["🇱🇧","Líbano"],["🇱🇷","Libéria"],["🇱🇾","Líbia"],["🇱🇮","Liechtenstein"],
+  ["🇱🇹","Lituânia"],["🇱🇺","Luxemburgo"],["🇲🇰","Macedônia do Norte"],["🇲🇬","Madagascar"],["🇲🇾","Malásia"],
+  ["🇲🇼","Malawi"],["🇲🇻","Maldivas"],["🇲🇱","Mali"],["🇲🇹","Malta"],["🇲🇦","Marrocos"],
+  ["🇲🇺","Maurício"],["🇲🇷","Mauritânia"],["🇲🇽","México"],["🇲🇲","Mianmar"],["🇫🇲","Micronésia"],
+  ["🇲🇿","Moçambique"],["🇲🇩","Moldávia"],["🇲🇨","Mônaco"],["🇲🇳","Mongólia"],["🇲🇪","Montenegro"],
+  ["🇳🇦","Namíbia"],["🇳🇷","Nauru"],["🇳🇵","Nepal"],["🇳🇮","Nicarágua"],["🇳🇪","Níger"],
+  ["🇳🇬","Nigéria"],["🇳🇴","Noruega"],["🇳🇿","Nova Zelândia"],["🇴🇲","Omã"],["🇵🇼","Palau"],
+  ["🇵🇸","Palestina"],["🇵🇦","Panamá"],["🇵🇬","Papua Nova Guiné"],["🇵🇰","Paquistão"],["🇵🇾","Paraguai"],
+  ["🇵🇪","Peru"],["🇵🇱","Polônia"],["🇵🇹","Portugal"],["🇰🇪","Quênia"],["🇨🇫","Rep. Centro-Africana"],
+  ["🇩🇴","Rep. Dominicana"],["🇷🇴","Romênia"],["🇷🇼","Ruanda"],["🇷🇺","Rússia"],["🇼🇸","Samoa"],
+  ["🇸🇲","San Marino"],["🇸🇹","São Tomé e Príncipe"],["🇰🇳","São Cristóvão e Névis"],["🇱🇨","Santa Lúcia"],["🇻🇨","São Vicente e Granadinas"],
+  ["🇸🇨","Seicheles"],["🇸🇳","Senegal"],["🇸🇱","Serra Leoa"],["🇷🇸","Sérvia"],["🇸🇬","Singapura"],
+  ["🇸🇾","Síria"],["🇸🇴","Somália"],["🇱🇰","Sri Lanka"],["🇸🇿","Suazilândia"],["🇸🇩","Sudão"],
+  ["🇸🇸","Sudão do Sul"],["🇸🇪","Suécia"],["🇨🇭","Suíça"],["🇸🇷","Suriname"],["🇹🇭","Tailândia"],
+  ["🇹🇼","Taiwan"],["🇹🇿","Tanzânia"],["🇹🇯","Tajiquistão"],["🇹🇱","Timor-Leste"],["🇹🇬","Togo"],
+  ["🇹🇴","Tonga"],["🇹🇹","Trinidad e Tobago"],["🇹🇳","Tunísia"],["🇹🇲","Turcomenistão"],["🇹🇷","Turquia"],
+  ["🇹🇻","Tuvalu"],["🇺🇦","Ucrânia"],["🇺🇬","Uganda"],["🇺🇾","Uruguai"],["🇺🇿","Uzbequistão"],
+  ["🇻🇺","Vanuatu"],["🇻🇦","Vaticano"],["🇻🇪","Venezuela"],["🇻🇳","Vietnã"],["🇿🇲","Zâmbia"],
+  ["🇿🇼","Zimbábue"],["🇬🇧","Reino Unido"],["🇺🇸","Estados Unidos"],["🇰🇬","Quirguistão"],["🇧🇾","Bielorrússia"]
+];
+
+let data = {};
+let selected = null;
+
+function load(){try{const s=localStorage.getItem('sorteio_copa2026');if(s)data=JSON.parse(s);}catch(e){}}
+function save(){try{localStorage.setItem('sorteio_copa2026',JSON.stringify(data));}catch(e){}}
+
+load();
+
+function updateStats(){
+  const n=Object.keys(data).length;
+  document.getElementById('livres').textContent=190-n;
+  document.getElementById('ocupados').textContent=n;
+}
+
+function renderGrid(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const g=document.getElementById('grid');
+  g.innerHTML='';
+  PAISES.forEach(([flag,name],i)=>{
+    if(q&&!name.toLowerCase().includes(q))return;
+    const taken=data[i];
+    const d=document.createElement('div');
+    d.className='card'+(taken?' taken':'');
+    d.innerHTML=`<div class="flag">${flag}</div><div class="name">${name}</div>`
+      +(taken
+        ?`<div class="aluno-name">${taken}</div><div style="text-align:center"><span class="badge">✓ reservado</span></div>`
+        :`<div class="status">disponível</div>`);
+    if(!taken)d.onclick=()=>openModal(i,flag,name);
+    g.appendChild(d);
+  });
+}
+
+function openModal(i,flag,name){
+  selected={i,flag,name};
+  document.getElementById('modal-flag').textContent=flag;
+  document.getElementById('modal-country').textContent=name;
+  document.getElementById('modal-input').value='';
+  document.getElementById('modal').classList.add('open');
+  setTimeout(()=>document.getElementById('modal-input').focus(),100);
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('open');selected=null;}
+
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+function confirmar(){
+  const nome=document.getElementById('modal-input').value.trim();
+  if(!nome){showToast('Digite seu nome!');return;}
+  if(data[selected.i]){showToast('País já foi reservado!');closeModal();return;}
+  data[selected.i]=nome;
+  save();closeModal();renderGrid();updateStats();renderAdmin();
+  showToast(`${selected.flag} ${selected.name} reservado para ${nome}!`);
+}
+
+document.getElementById('modal-input').addEventListener('keydown',function(e){if(e.key==='Enter')confirmar();});
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function showTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['paises','admin'][i]===t));
+  document.getElementById('tab-paises').style.display=t==='paises'?'block':'none';
+  document.getElementById('tab-admin').style.display=t==='admin'?'block':'none';
+  if(t==='admin')renderAdmin();
+}
+
+function renderAdmin(){
+  const list=document.getElementById('adminList');
+  const inscritos=Object.entries(data);
+  document.getElementById('btnSortear').disabled=inscritos.length===0;
+  if(!inscritos.length){list.innerHTML='<div class="empty">Nenhum aluno inscrito ainda.</div>';return;}
+  list.innerHTML='<div class="admin-list">'+inscritos.map(([i,nome])=>{
+    const [flag,name]=PAISES[i];
+    return `<div class="admin-row"><span class="admin-flag">${flag}</span><div class="admin-info"><div class="admin-country">${name}</div><div class="admin-aluno">${nome}</div></div><button class="admin-del" onclick="remover(${i})" title="remover">✕</button></div>`;
+  }).join('')+'</div>';
+}
+
+function remover(i){
+  if(!confirm('Remover inscrição de '+PAISES[i][1]+'?'))return;
+  delete data[i];save();renderGrid();updateStats();renderAdmin();
+}
+
+function sortear(){
+  const inscritos=Object.entries(data);
+  if(!inscritos.length)return;
+  const btn=document.getElementById('btnSortear');
+  btn.disabled=true;btn.textContent='🎲 Sorteando...';
+  let count=0;const total=35;
+  const res=document.getElementById('resultado');
+  const interval=setInterval(()=>{
+    const r=inscritos[Math.floor(Math.random()*inscritos.length)];
+    const [flag,name]=PAISES[r[0]];
+    res.className='resultado show';
+    res.innerHTML=`<div class="big">${flag}</div><h3>${name}</h3><p style="opacity:.6;font-size:12px">sorteando...</p>`;
+    count++;
+    if(count>=total){
+      clearInterval(interval);
+      const v=inscritos[Math.floor(Math.random()*inscritos.length)];
+      const [vf,vn]=PAISES[v[0]];
+      res.innerHTML=`<div class="big">${vf}</div><h3>${vn}</h3><p>🎉 Parabéns, <strong>${v[1]}</strong>!</p>`;
+      btn.textContent='🎲 Realizar sorteio';btn.disabled=false;
+    }
+  },80);
+}
+
+updateStats();
+renderGrid();
+</script>
+</body>
+</html>
